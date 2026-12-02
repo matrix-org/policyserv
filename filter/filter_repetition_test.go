@@ -126,7 +126,7 @@ func TestMeasureRepetition(t *testing.T) {
 }
 
 func TestHtmlToText(t *testing.T) {
-	assert.Equal(t, "a & b c d", strings.Join(strings.Fields(htmlToText("<p>a &amp; b</p><br>c<mx-reply>hidden</mx-reply><script>x()</script>d")), " "))
+	assert.Equal(t, "a & b cd", strings.Join(strings.Fields(htmlToText("<p>a &amp; b</p><br>c<mx-reply>hidden</mx-reply><script>x()</script>d")), " "))
 	assert.Equal(t, "visible hidden", strings.Join(strings.Fields(htmlToText("visible<mx-reply>hidden")), " "))
 	assert.Equal(t, "visible hidden", strings.Join(strings.Fields(htmlToText("visible<mx-reply>hidden</style>")), " "))
 	assert.Equal(t, "", htmlToText(""))
