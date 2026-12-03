@@ -30,6 +30,9 @@ type CommunityConfig struct {
 	UntrustedMediaFilterDeniedUserGlobs      *[]string `json:"untrusted_media_filter_denied_user_globs,omitempty" envconfig:"untrusted_media_filter_denied_user_globs" default:""`
 	DensityFilterMaxDensity                  *float64  `json:"density_filter_max_density,omitempty" envconfig:"density_filter_max_density" default:"0.95"`
 	DensityFilterMinTriggerLength            *int      `json:"density_filter_min_trigger_length,omitempty" envconfig:"density_filter_min_trigger_length" default:"150"`
+	RepetitionFilterMaxRepetitions           *int      `json:"repetition_filter_max_repetitions,omitempty" envconfig:"repetition_filter_max_repetitions" default:"0"`
+	RepetitionFilterMinPatternLength         *int      `json:"repetition_filter_min_pattern_length,omitempty" envconfig:"repetition_filter_min_pattern_length" default:"8"`
+	RepetitionFilterMinCoverage              *float64  `json:"repetition_filter_min_coverage,omitempty" envconfig:"repetition_filter_min_coverage" default:"0.8"`
 	TrimLengthFilterMaxDifference            *int      `json:"trim_length_filter_max_difference,omitempty" envconfig:"trim_length_filter_max_difference" default:"25"`
 	LengthFilterMaxLength                    *int      `json:"length_filter_max_length,omitempty" envconfig:"length_filter_max_length" default:"10000"`
 	SenderPrefilterAllowedSenders            *[]string `json:"sender_prefilter_allowed_senders,omitempty" envconfig:"sender_prefilter_allowed_senders" default:""`
