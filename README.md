@@ -249,6 +249,15 @@ the [API](./docs/api.md).
   keyword templates instead of just the `body` and `formatted_body`. "Words" will still be split on whitespace, which may
   lead to non-alphanumeric characters being present.
 
+### Unicode escapes filter
+
+Messages with lots of emoji or deliberate unicode escapes/characters are marked as spam by this filter. Each message is
+checked twice: once as-is for escape sequences, and once encoded as ASCII to force escapes for special characters. Note
+that some emoji may use multiple unicode escapes - the filter's maximum may need adjustment if the community uses a lot
+of emoji.
+
+* `PS_UNICODE_ESCAPES_FILTER_MAX_ESCAPES` (default `20`) - The maximum number of unicode escapes to allow in a message.
+
 ### Mention filter
 
 The mentions filter looks for both plaintext and `m.mentions`-style mentions in events. If a user sends an event containing 

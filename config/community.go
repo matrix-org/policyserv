@@ -17,6 +17,7 @@ type CommunityConfig struct {
 	KeywordTemplateFilterTemplateNames       *[]string `json:"keyword_template_filter_template_names,omitempty" envconfig:"keyword_template_filter_template_names" default:""`
 	KeywordFilterUseFullEvent                *bool     `json:"keyword_filter_use_full_event,omitempty" envconfig:"keyword_filter_use_full_event" default:"false"`
 	KeywordTemplateFilterUseFullEvent        *bool     `json:"keyword_template_filter_use_full_event,omitempty" envconfig:"keyword_template_filter_use_full_event" default:"false"`
+	UnicodeEscapesFilterMaxEscapes           *int      `json:"unicode_escapes_filter_max_escapes,omitempty" envconfig:"unicode_escapes_filter_max_escapes" default:"20"`
 	MentionFilterMaxMentions                 *int      `json:"mention_filter_max_mentions,omitempty" envconfig:"mention_filter_max_mentions" default:"20"`
 	MentionFilterMinPlaintextLength          *int      `json:"mention_filter_min_plaintext_length,omitempty" envconfig:"mention_filter_min_plaintext_length" default:"5"`
 	MentionFrequencyFilterRateLimit          *float64  `json:"mention_frequency_filter_rate_limit,omitempty" envconfig:"mention_frequency_filter_rate_limit" default:"0"`
