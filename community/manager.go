@@ -105,6 +105,9 @@ func (m *Manager) GetFilterSetForCommunityId(ctx context.Context, communityId st
 	if len(internal.Dereference(communityConfig.KeywordTemplateFilterTemplateNames)) > 0 {
 		filters = append(filters, filter.KeywordTemplateFilterName)
 	}
+	if internal.Dereference(communityConfig.UnicodeEscapesFilterMaxEscapes) > 0 {
+		filters = append(filters, filter.UnicodeEscapesFilterName)
+	}
 	if len(internal.Dereference(communityConfig.EventTypePrefilterAllowedEventTypes)) > 0 || len(internal.Dereference(communityConfig.EventTypePrefilterAllowedStateEventTypes)) > 0 {
 		prefilters = append(prefilters, filter.EventTypeFilterName)
 	}
