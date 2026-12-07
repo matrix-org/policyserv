@@ -22,7 +22,7 @@ type UnicodeEscapesFilter struct {
 }
 
 func (k *UnicodeEscapesFilter) MakeFor(set *Set) (Instanced, error) {
-	regex, err := regexp.Compile(fmt.Sprintf(`(?i)(\\u[0-9,a-f]{4,}.+){%d,}`, internal.Dereference(set.communityConfig.UnicodeEscapesFilterMaxEscapes)))
+	regex, err := regexp.Compile(fmt.Sprintf(`(?i)(\\u[0-9,a-f]{4,}.*){%d,}`, internal.Dereference(set.communityConfig.UnicodeEscapesFilterMaxEscapes)))
 	if err != nil {
 		return nil, err
 	}

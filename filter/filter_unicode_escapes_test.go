@@ -62,12 +62,20 @@ func TestUnicodeEscapesFilter(t *testing.T) {
 			"body": strings.Repeat("ℹ️⚠️ℹ️", 100), // going way over the limit to ensure it still matches
 		},
 	})
+	spammyEvent5 := test.MustMakePDU(&test.BaseClientEvent{
+		EventId: "$spam1",
+		RoomId:  "!foo:example.org",
+		Type:    "m.room.message",
+		Content: map[string]any{
+			"body": strings.Repeat("α", 10), // Greek "a"
+		},
+	})
 	neutralEvent1 := test.MustMakePDU(&test.BaseClientEvent{
 		EventId: "$neutral",
 		RoomId:  "!foo:example.org",
 		Type:    "m.room.message",
 		Content: map[string]any{
-			"body": strings.Repeat("ℹ️ words", 9), // not enough unicodes
+			"body": strings.Repeat("α words", 9), // not enough unicodes
 		},
 	})
 	neutralEvent2 := test.MustMakePDU(&test.BaseClientEvent{
@@ -75,7 +83,7 @@ func TestUnicodeEscapesFilter(t *testing.T) {
 		RoomId:  "!foo:example.org",
 		Type:    "m.room.message",
 		Content: map[string]any{
-			"body": fmt.Sprintf("ℹ️️ %s hello", strings.Repeat("\n", 10)), // 10x newlines shouldn't count
+			"body": fmt.Sprintf("α %s hello", strings.Repeat("\n", 10)), // 10x newlines shouldn't count
 		},
 	})
 
@@ -83,6 +91,7 @@ func TestUnicodeEscapesFilter(t *testing.T) {
 	AssertCheckTextAndEvent(t, set, spammyEvent2, harms.ProhibitedContent(harms.SpamFlooding))
 	AssertCheckTextAndEvent(t, set, spammyEvent3, harms.ProhibitedContent(harms.SpamFlooding))
 	AssertCheckTextAndEvent(t, set, spammyEvent4, harms.ProhibitedContent(harms.SpamFlooding))
+	AssertCheckTextAndEvent(t, set, spammyEvent5, harms.ProhibitedContent(harms.SpamFlooding))
 	AssertCheckTextAndEvent(t, set, neutralEvent1, harms.NeutralContent())
 	AssertCheckTextAndEvent(t, set, neutralEvent2, harms.NeutralContent())
 }

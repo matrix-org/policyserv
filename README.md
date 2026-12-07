@@ -256,6 +256,8 @@ checked twice: once as-is for escape sequences, and once encoded as ASCII to for
 that some emoji may use multiple unicode escapes - the filter's maximum may need adjustment if the community uses a lot
 of emoji.
 
+**Note**: This filter will also pick up characters from other languages that can't be represented in ASCII.
+
 * `PS_UNICODE_ESCAPES_FILTER_MAX_ESCAPES` (default `20`) - The maximum number of unicode escapes to allow in a message.
 
 ### Mention filter
