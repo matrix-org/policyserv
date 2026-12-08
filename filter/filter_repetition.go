@@ -65,8 +65,11 @@ func (f *InstancedRepetitionFilter) CheckEvent(ctx context.Context, input *Event
 
 	for i, text := range texts {
 		info, err := f.checkTextWithLogging(ctx, text, fmt.Sprintf("%s | %s | %s", eventId, roomId, fields[i]))
-		if err != nil || info.Class() != harms.ContentClassNeutral {
-			return info, err
+		if err != nil {
+			return nil, err
+		}
+		if info.Class() != harms.ContentClassNeutral {
+			return info, nil
 		}
 	}
 	return harms.NeutralContent(), nil
