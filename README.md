@@ -373,6 +373,30 @@ If you decide to enable this filter, the density threshold may need to be adjust
 * `PS_DENSITY_FILTER_MIN_TRIGGER_LENGTH` (default `150`) - The minimum length of the `body` before this filter checks the 
   density. This value is not used to enable/disable the filter.
 
+### Repetition filter
+
+Messages where the same sequence of characters repeats too often are considered flooding and will be marked as spammy.
+This catches messages like a word or line repeated dozens of times, while ignoring repeated whitespace and punctuation.
+
+The filter checks the `body` and the text of the `formatted_body` (HTML tags removed, entities decoded, reply fallbacks
+in `<mx-reply>` ignored), as well as both fields inside `m.new_content` for edits. The message is flagged if any of
+them triggers the filter.
+
+Each text is lowercased, invisible characters (zero-width spaces/joiners, bidi marks, combining marks, blank
+lookalikes such as U+3164 or U+2800) are removed, and runs of whitespace are collapsed to a single space. Every
+window of `min_pattern_length` characters is then counted, without overlapping itself. Windows made only of
+whitespace/punctuation are ignored. The message is flagged when a window occurs more than `max_repetitions` times
+*and* windows above that limit cover at least `min_coverage` of the text.
+The coverage check keeps long legitimate messages (pasted logs for example) from triggering the filter.
+
+* `PS_REPETITION_FILTER_MAX_REPETITIONS` (default `0`) - The maximum number of times a pattern may occur in a checked text.
+  Set to negative or zero to disable.
+* `PS_REPETITION_FILTER_MIN_PATTERN_LENGTH` (default `8`) - The pattern length, in characters. Shorter units repeated
+  back to back still match once their repetitions add up to this length (`word ` repeated 30 times counts as 15
+  repetitions of `word word`).
+* `PS_REPETITION_FILTER_MIN_COVERAGE` (default `0.8`) - The fraction of a checked text that must consist of over-repeated
+  patterns before the message is flagged, from `0.0` to `1.0` where `1.0` means 100% (the default `0.8` means 80%).
+
 ### Length filters
 
 There are three kinds of length filters: 

@@ -117,6 +117,9 @@ func (m *Manager) GetFilterSetForCommunityId(ctx context.Context, communityId st
 	if internal.Dereference(communityConfig.DensityFilterMaxDensity) > 0 {
 		filters = append(filters, filter.DensityFilterName)
 	}
+	if internal.Dereference(communityConfig.RepetitionFilterMaxRepetitions) > 0 {
+		filters = append(filters, filter.RepetitionFilterName)
+	}
 	if internal.Dereference(communityConfig.LengthFilterMaxLength) > 0 {
 		filters = append(filters, filter.LengthFilterName)
 	}
