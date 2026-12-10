@@ -25,6 +25,7 @@ type InstanceConfig struct {
 	StateCacheMinutes                int      `envconfig:"state_cache_minutes" default:"5"`
 	StateCacheIntervalMinutes        int      `envconfig:"state_cache_interval_minutes" default:"60"`
 	FederationCatchupIntervalSeconds int      `envconfig:"federation_catchup_interval_seconds" default:"15"`
+	RedactEventJsonIntervalHours     int      `envconfig:"redact_event_json_interval_hours" default:"24"`
 
 	HomeserverName                   string   `envconfig:"homeserver_name" default:"localhost"`
 	HomeserverSigningKeyPath         string   `envconfig:"homeserver_signing_key_path" default:"./signing.key"`

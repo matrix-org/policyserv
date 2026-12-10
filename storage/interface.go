@@ -5,6 +5,7 @@ import (
 	"database/sql/driver"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/matrix-org/gomatrixserverlib"
 	"github.com/matrix-org/policyserv/config"
@@ -135,6 +136,7 @@ type PersistentStorage interface {
 
 	GetEventResult(ctx context.Context, eventId string) (*StoredEventResult, error)
 	UpsertEventResult(ctx context.Context, event *StoredEventResult) error
+	GetUnredactedEventResultsOlderThan(ctx context.Context, timestamp time.Time) ([]*StoredEventResult, error)
 
 	// GetUserIdsAndDisplayNamesByRoomId - returns (userIds, displayNames, error) for user IDs joined to the room.
 	// Values are deduplicated.

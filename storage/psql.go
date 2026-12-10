@@ -51,6 +51,7 @@ type PostgresStorage struct {
 	roomDelete                           *sql.Stmt
 	eventResultSelect                    *sql.Stmt
 	eventResultUpsert                    *sql.Stmt
+	eventResultsOldUnredactedSelect      *sql.Stmt
 	userIdsAndDisplayNamesByRoomIdSelect *sql.Stmt
 	banRulesSelectForRoom                *sql.Stmt
 	communityUpsert                      *sql.Stmt
@@ -131,6 +132,9 @@ func (s *PostgresStorage) prepare(migrationsDir string) error {
 		return err
 	}
 	if s.eventResultUpsert, err = s.db.Prepare("INSERT INTO events (event_id, is_probably_spam, confidence_vectors, event_json, event_json_redacted) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (event_id) DO UPDATE SET is_probably_spam = $2, confidence_vectors = $3, event_json = $4, event_json_redacted = $5;"); err != nil {
+		return err
+	}
+	if s.eventResultsOldUnredactedSelect, err = s.readonlyDb.Prepare("SELECT event_id, is_probably_spam, confidence_vectors, event_json, event_json_redacted FROM events WHERE event_json IS NOT NULL AND event_json_redacted = false AND first_seen_ts <= $1;"); err != nil {
 		return err
 	}
 	if s.userIdsAndDisplayNamesByRoomIdSelect, err = s.readonlyDb.Prepare("SELECT user_id, displayname FROM displaynames WHERE room_id = $1"); err != nil {
@@ -265,6 +269,36 @@ func (s *PostgresStorage) DeleteRoom(ctx context.Context, roomId string) error {
 		return err
 	}
 	return nil
+}
+
+func (s *PostgresStorage) GetUnredactedEventResultsOlderThan(ctx context.Context, timestamp time.Time) ([]*StoredEventResult, error) {
+	t := dbmetrics.StartSelfDatabaseTimer("GetUnredactedEventResultsOlderThan")
+	defer t.ObserveDuration()
+
+	rows, err := s.eventResultsOldUnredactedSelect.QueryContext(ctx, timestamp.UTC())
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return make([]*StoredEventResult, 0), nil
+		}
+		return nil, err
+	}
+
+	results := make([]*StoredEventResult, 0)
+	for rows.Next() {
+		result := &StoredEventResult{}
+		var encodedVectors string
+		err = rows.Scan(&result.EventId, &result.IsProbablySpam, &encodedVectors, &result.RawJson, &result.RawJsonRedacted)
+		if err != nil {
+			return nil, err
+		}
+		err = decodeEventResult(result, encodedVectors)
+		if err != nil {
+			return nil, err
+		}
+		results = append(results, result)
+	}
+
+	return results, nil
 }
 
 func (s *PostgresStorage) GetEventResult(ctx context.Context, eventId string) (*StoredEventResult, error) {
