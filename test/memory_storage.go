@@ -7,6 +7,7 @@ import (
 	"errors"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/matrix-org/gomatrixserverlib"
 	"github.com/matrix-org/gomatrixserverlib/spec"
@@ -30,6 +31,7 @@ type MemoryStorage struct {
 	t                      *testing.T
 	rooms                  map[string]*storage.StoredRoom
 	events                 map[string]*storage.StoredEventResult
+	eventSeenTimestamps    map[string]time.Time
 	userIdsDisplayNames    map[string][][]string        // roomId -> [userIds, displayNames]
 	policyRules            map[string]map[string]string // roomId -> entity(userId, server name, etc) -> entityType(m.policy.rule.user, etc)
 	communities            map[string]*storage.StoredCommunity
@@ -47,6 +49,7 @@ func NewMemoryStorage(t *testing.T) *MemoryStorage {
 		t:                      t,
 		rooms:                  make(map[string]*storage.StoredRoom),
 		events:                 make(map[string]*storage.StoredEventResult),
+		eventSeenTimestamps:    make(map[string]time.Time),
 		userIdsDisplayNames:    make(map[string][][]string),
 		policyRules:            make(map[string]map[string]string),
 		communities:            make(map[string]*storage.StoredCommunity),
@@ -109,7 +112,23 @@ func (m *MemoryStorage) UpsertEventResult(ctx context.Context, event *storage.St
 	assert.NotNil(m.t, ctx, "context is required")
 
 	m.events[event.EventId] = event
+	if _, ok := m.eventSeenTimestamps[event.EventId]; !ok {
+		m.eventSeenTimestamps[event.EventId] = time.Now()
+	}
 	return nil
+}
+
+func (m *MemoryStorage) GetUnredactedEventResultsOlderThan(ctx context.Context, timestamp time.Time) ([]*storage.StoredEventResult, error) {
+	assert.NotNil(m.t, ctx, "context is required")
+
+	old := make([]*storage.StoredEventResult, 0)
+	for eventId, ev := range m.events {
+		ts := m.eventSeenTimestamps[eventId]
+		if ts.Before(timestamp) {
+			old = append(old, ev)
+		}
+	}
+	return old, nil
 }
 
 func (m *MemoryStorage) GetUserIdsAndDisplayNamesByRoomId(ctx context.Context, roomId string) ([]string, []string, error) {
