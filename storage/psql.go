@@ -127,10 +127,10 @@ func (s *PostgresStorage) prepare(migrationsDir string) error {
 	if s.roomDelete, err = s.db.Prepare("DELETE FROM rooms WHERE room_id = $1;"); err != nil {
 		return err
 	}
-	if s.eventResultSelect, err = s.readonlyDb.Prepare("SELECT event_id, is_probably_spam, confidence_vectors FROM events WHERE event_id = $1"); err != nil {
+	if s.eventResultSelect, err = s.readonlyDb.Prepare("SELECT event_id, is_probably_spam, confidence_vectors, event_json, event_json_redacted FROM events WHERE event_id = $1"); err != nil {
 		return err
 	}
-	if s.eventResultUpsert, err = s.db.Prepare("INSERT INTO events (event_id, is_probably_spam, confidence_vectors) VALUES ($1, $2, $3) ON CONFLICT (event_id) DO UPDATE SET is_probably_spam = $2, confidence_vectors = $3;"); err != nil {
+	if s.eventResultUpsert, err = s.db.Prepare("INSERT INTO events (event_id, is_probably_spam, confidence_vectors, event_json, event_json_redacted) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (event_id) DO UPDATE SET is_probably_spam = $2, confidence_vectors = $3, event_json = $4, event_json_redacted = $5;"); err != nil {
 		return err
 	}
 	if s.userIdsAndDisplayNamesByRoomIdSelect, err = s.readonlyDb.Prepare("SELECT user_id, displayname FROM displaynames WHERE room_id = $1"); err != nil {
@@ -273,7 +273,7 @@ func (s *PostgresStorage) GetEventResult(ctx context.Context, eventId string) (*
 
 	eventResult := &StoredEventResult{}
 	var encodedVectors string
-	if err := s.eventResultSelect.QueryRowContext(ctx, eventId).Scan(&eventResult.EventId, &eventResult.IsProbablySpam, &encodedVectors); err != nil {
+	if err := s.eventResultSelect.QueryRowContext(ctx, eventId).Scan(&eventResult.EventId, &eventResult.IsProbablySpam, &encodedVectors, &eventResult.RawJson, &eventResult.RawJsonRedacted); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
@@ -350,7 +350,7 @@ func (s *PostgresStorage) UpsertEventResult(ctx context.Context, event *StoredEv
 		return err
 	}
 
-	_, err = s.eventResultUpsert.ExecContext(ctx, event.EventId, event.IsProbablySpam, string(encodedVectors))
+	_, err = s.eventResultUpsert.ExecContext(ctx, event.EventId, event.IsProbablySpam, string(encodedVectors), event.RawJson, event.RawJsonRedacted)
 	if err != nil {
 		return err
 	}

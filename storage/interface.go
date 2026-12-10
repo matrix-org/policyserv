@@ -20,9 +20,11 @@ type StoredRoom struct {
 }
 
 type StoredEventResult struct {
-	EventId        string             `json:"event_id"`
-	IsProbablySpam bool               `json:"is_probably_spam"`
-	ContentInfo    *harms.ContentInfo `json:"-"` // can't be exported to/imported from JSON
+	EventId         string             `json:"event_id"`
+	IsProbablySpam  bool               `json:"is_probably_spam"`
+	ContentInfo     *harms.ContentInfo `json:"-"` // can't be exported to/imported from JSON
+	RawJson         []byte             `json:"-"` // don't export this
+	RawJsonRedacted bool               `json:"-"` // don't export this
 }
 
 type StoredCommunity struct {
