@@ -24,6 +24,9 @@ func setupScheduler(scheduler gocron.Scheduler, homeserver *homeserver.Homeserve
 	if err := scheduleFederationCatchupTask(scheduler, homeserver, db, instanceConfig); err != nil {
 		return err
 	}
+	if err := scheduleRedactOldEventsTask(scheduler, db, instanceConfig); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -98,6 +101,32 @@ func scheduleFederationCatchupTask(scheduler gocron.Scheduler, homeserver *homes
 		// Somewhat arbitrary, but if the interval isn't "soon" then we run the task right away. Otherwise we just wait it out.
 		runTaskNowish(catchupTask)
 	}
+
+	return nil
+}
+
+func scheduleRedactOldEventsTask(scheduler gocron.Scheduler, db storage.PersistentStorage, instanceConfig *config.InstanceConfig) error {
+	if instanceConfig.RedactEventJsonIntervalHours <= 0 {
+		// Disabling this option isn't recommended, so spam some reminders.
+		for range 5 {
+			log.Printf("⚠️ Redacting old events in the database is disabled. This can affect database size and user privacy. Set PS_REDACT_EVENT_JSON_INTERVAL_HOURS to a positive number to re-enable.")
+		}
+		return nil
+	}
+
+	// Add jitter to avoid conflicting with other policyserv instances. We use a spread of +/- 5 minutes.
+	minTime := time.Minute * time.Duration(math.Max(1, float64(instanceConfig.RedactEventJsonIntervalHours*60)-5))
+	maxTime := time.Minute * time.Duration(float64(instanceConfig.RedactEventJsonIntervalHours*60)+5)
+
+	redactTask, err := scheduler.NewJob(gocron.DurationRandomJob(minTime, maxTime), gocron.NewTask(tasks.RedactOldEventJson, db, instanceConfig), gocron.WithName("RedactOldEventJson"))
+	if err != nil {
+		return err
+	}
+
+	log.Printf("Scheduled old event JSON redaction task every ~%d hours: %s", instanceConfig.RedactEventJsonIntervalHours, redactTask.ID())
+
+	// Run the task right away so any issues are caught quickly
+	runTaskNowish(redactTask)
 
 	return nil
 }

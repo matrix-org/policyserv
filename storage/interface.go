@@ -5,6 +5,7 @@ import (
 	"database/sql/driver"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/matrix-org/gomatrixserverlib"
 	"github.com/matrix-org/policyserv/config"
@@ -20,9 +21,11 @@ type StoredRoom struct {
 }
 
 type StoredEventResult struct {
-	EventId        string             `json:"event_id"`
-	IsProbablySpam bool               `json:"is_probably_spam"`
-	ContentInfo    *harms.ContentInfo `json:"-"` // can't be exported to/imported from JSON
+	EventId         string             `json:"event_id"`
+	IsProbablySpam  bool               `json:"is_probably_spam"`
+	ContentInfo     *harms.ContentInfo `json:"-"` // can't be exported to/imported from JSON
+	RawJson         []byte             `json:"-"` // don't export this
+	RawJsonRedacted bool               `json:"-"` // don't export this
 }
 
 type StoredCommunity struct {
@@ -133,6 +136,7 @@ type PersistentStorage interface {
 
 	GetEventResult(ctx context.Context, eventId string) (*StoredEventResult, error)
 	UpsertEventResult(ctx context.Context, event *StoredEventResult) error
+	GetUnredactedEventResultsOlderThan(ctx context.Context, timestamp time.Time) ([]*StoredEventResult, error)
 
 	// GetUserIdsAndDisplayNamesByRoomId - returns (userIds, displayNames, error) for user IDs joined to the room.
 	// Values are deduplicated.

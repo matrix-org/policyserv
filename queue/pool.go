@@ -193,9 +193,11 @@ func (p *Pool) doFilter(ctx context.Context, event gomatrixserverlib.PDU, mediaD
 
 	// Persist results
 	err = p.storage.UpsertEventResult(ctx, &storage.StoredEventResult{
-		EventId:        event.EventID(),
-		IsProbablySpam: isSpam,
-		ContentInfo:    info,
+		EventId:         event.EventID(),
+		IsProbablySpam:  isSpam,
+		ContentInfo:     info,
+		RawJson:         event.JSON(),
+		RawJsonRedacted: false,
 	})
 	if err != nil {
 		return nil, err
