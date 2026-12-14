@@ -131,7 +131,7 @@ BEGIN
     SELECT ladag_lock(room_id);
 
     -- Verify the event exists
-    SELECT event_id INTO existing_event_id FROM events WHERE events.event_id = ladag_append_event.event_id;
+    SELECT events.event_id INTO existing_event_id FROM events WHERE events.event_id = ladag_append_event.event_id;
     IF existing_event_id IS NULL THEN
         RAISE EXCEPTION 'Event % in % does not exist', event_id, room_id;
     END IF;
