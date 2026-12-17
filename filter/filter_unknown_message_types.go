@@ -21,7 +21,7 @@ type UnknownMessageTypesFilter struct {
 func (l *UnknownMessageTypesFilter) MakeFor(set *Set) (Instanced, error) {
 	return &InstancedUnknownMessageTypesFilter{
 		set:               set,
-		knownMessageTypes: internal.Dereference(set.communityConfig.KnownMessageTypes),
+		knownMessageTypes: internal.Dereference(set.communityConfig.UnknownMessageTypesFilterKnownMessageTypes),
 	}, nil
 }
 
