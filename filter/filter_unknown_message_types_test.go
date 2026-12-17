@@ -13,7 +13,7 @@ import (
 func TestUnknownMessageTypesFilter(t *testing.T) {
 	cnf := &SetConfig{
 		CommunityConfig: &config.CommunityConfig{
-			KnownMessageTypes: internal.Pointer([]string{"m.text", "m.emote"}),
+			UnknownMessageTypesFilterKnownMessageTypes: internal.Pointer([]string{"m.text", "m.emote"}),
 		},
 		Groups: []*SetGroupConfig{{
 			EnabledNames:          []string{UnknownMessageTypesFilterName},

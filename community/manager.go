@@ -170,7 +170,7 @@ func (m *Manager) GetFilterSetForCommunityId(ctx context.Context, communityId st
 	if internal.Dereference(communityConfig.UserIdLengthFilterMaxLength) > 0 {
 		filters = append(filters, filter.UserIdLengthFilterName)
 	}
-	if len(internal.Dereference(communityConfig.KnownMessageTypes)) > 0 {
+	if len(internal.Dereference(communityConfig.UnknownMessageTypesFilterKnownMessageTypes)) > 0 {
 		filters = append(filters, filter.UnknownMessageTypesFilterName)
 	}
 	var scanner content.Scanner

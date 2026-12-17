@@ -506,7 +506,7 @@ Matrix room messages use "message types" to distinguish content like text, emote
 message types may not be rendered correctly in all clients, or may include content that policyserv or other tools can't 
 effectively handle. This filter blocks unknown message types, but doesn't block redacted message events. 
 
-* `PS_KNOWN_MESSAGE_TYPES` (default `m.text,m.emote,m.notice,m.image,m.video,m.audio,m.file,m.location`) - The *known* 
+* `PS_UNKNOWN_MESSAGE_TYPES_FILTER_KNOWN_MESSAGE_TYPES` (default `m.text,m.emote,m.notice,m.image,m.video,m.audio,m.file,m.location`) - The *known* 
   message types to allow. If empty, all message types are allowed.
 
 **Note**: Messages may still be blocked by other filters, even if they have a known message type. For example, filters
